@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Amber Court Hotel (demo)</title>
+<link href="https://fonts.googleapis.com/css2?family=Marcellus&family=Karla:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#fbf6ea;--card:#fff;--ink:#35271b;--gold:#a8823c;--deep:#4a3422;color-scheme:light}
+@media(prefers-color-scheme:dark){:root{--bg:#1e1710;--card:#2b2118;--ink:#f3e9d6;--gold:#d2ab63;--deep:#130e09;color-scheme:dark}}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Karla,sans-serif}
+h1,h2,h3{font-family:Marcellus,serif;font-weight:400;line-height:1.2}
+nav{display:flex;justify-content:space-between;padding:14px 5%;background:var(--deep);color:#f3e9d6}nav a{color:inherit}
+header{min-height:70vh;display:flex;align-items:flex-end;padding:8% 5%;color:#fff;background:linear-gradient(#0002,#000b),url("https://images.unsplash.com/photo-1566073771259-6a8506099945?w=1600") center/cover,#4a3422}
+h1{font-size:clamp(2.2rem,7vw,4.5rem);margin:0}
+section{padding:40px 5%;max-width:1100px;margin:auto}
+.grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(230px,1fr))}
+.card{background:var(--card);border-bottom:3px solid var(--gold);padding-bottom:12px}.card>*{margin:8px 14px}
+img{width:100%;height:200px;object-fit:cover;display:block;background:#4a3422}.card img{margin:0}
+form{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));background:var(--card);padding:18px;border-top:4px solid var(--gold)}
+label{display:grid;font-weight:700;font-size:.9rem}
+input,select,button{font:inherit;padding:10px;border:1px solid var(--gold);background:var(--card);color:var(--ink)}
+button{background:var(--gold);color:#1e1710;font-weight:700;cursor:pointer}
+#msg{grid-column:1/-1;margin:0}
+.scroll{overflow-x:auto}table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:8px;border-bottom:1px solid var(--gold);white-space:nowrap}
+</style></head><body>
+<nav><strong>Amber Court Hotel</strong><a href="#book">Book a room</a></nav>
+<header><div><h1>Rest well at Amber Court</h1><p>Quiet rooms, warm meals and a pool to cool off in.</p></div></header>
+<section id="book"><h2>Request a booking</h2>
+<form id="f">
+<label>Your name<input id="n" required></label>
+<label>Check-in<input id="a" type="date" required></label>
+<label>Check-out<input id="b" type="date" required></label>
+<label>Guests<input id="g" type="number" min="1" max="6" value="2" required></label>
+<label>Room<select id="r"></select></label>
+<button>Send request on WhatsApp</button><p id="msg" role="status"></p>
+</form></section>
+<section><h2>Rooms</h2><div class="grid" id="rooms"></div></section>
+<section><h2>Facilities</h2><p>Swimming pool, restaurant, free Wi-Fi, parking and a meeting room.</p>
+<div class="grid">
+<img alt="Resort pool" src="https://images.unsplash.com/photo-1520250497591-112f2f40a3f4?w=800">
+<img alt="Restaurant" src="https://images.unsplash.com/photo-1414235077428-338989a2e8c0?w=800">
+</div></section>
+<section><h2>Find us</h2><p>12 Sample Road, Your City. Phone: +000 000 000</p></section>
+<section><h2>Owner’s view (sample data)</h2><p>In a real system this sits behind a login.</p>
+<div class="scroll"><table><thead><tr><th>Guest</th><th>Room</th><th>Arrives</th><th>Status</th></tr></thead><tbody id="t"></tbody></table></div></section>
+<script>
+const WHATSAPP="000000000000"; // hotel number with country code, digits only
+const rooms=[["Standard Room","Queen bed, 2 guests","1582719478250-c89cae4dc85b"],["Deluxe Room","King bed, 2 guests","1611892440504-42a792e24d32"],["Family Suite","Sleeps up to 4","1590490360182-c33d57733427"]];
+const $=id=>document.getElementById(id);
+$("rooms").innerHTML=rooms.map(([n,d,p])=>`<article class="card"><img alt="${n}" src="https://images.unsplash.com/photo-${p}?w=800"><h3>${n}</h3><p>${d}</p></article>`).join("");
+$("r").innerHTML=rooms.map(r=>`<option>${r[0]}</option>`).join("");
+const d=new Date(),today=new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10);
+$("a").min=$("b").min=today;
+$("t").innerHTML=[["A. Mensah","Deluxe Room","Today","Confirmed"],["J. Okafor","Family Suite","Tomorrow","Pending"],["S. Patel","Standard Room","Saturday","Confirmed"]].map(r=>"<tr>"+r.map(c=>`<td>${c}</td>`).join("")+"</tr>").join("");
+$("f").onsubmit=e=>{e.preventDefault();
+if($("b").value<=$("a").value){$("msg").textContent="Choose a check-out date after your check-in date.";return}
+const text=`Hello, I'm ${$("n").value}. I'd like to request a ${$("r").value} for ${$("g").value} guest(s), ${$("a").value} to ${$("b").value}.`;
+$("msg").innerHTML="";const l=document.createElement("a");l.href=`https://wa.me/${WHATSAPP}?text=${encodeURIComponent(text)}`;l.target="_blank";l.rel="noopener";l.textContent="Open WhatsApp to send your request";l.style.color="inherit";$("msg").append(l)};
+</script></body></html>
